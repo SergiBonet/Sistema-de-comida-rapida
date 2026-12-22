@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from .food_package import FoodPackage,Wrapping,Bottle,Glass,Box
 #Write your code here
 
 class Product(ABC):
@@ -27,12 +28,27 @@ class Hamburger(Product):
         
 class Soda(Product):
     #Write your code here
-    pass
+    def __init__(self,id:str,name:str,price:float):
+        super().__init__(id,name,price)
+    def type(self) -> str:
+        return "Soda"
+    def foodPackage(self) -> FoodPackage:
+        return Bottle()
 
 class Drink(Product):
     #Write your code here
-    pass
+    def __init__(self,id:str,name:str,price:float):
+        super().__init__(id,name,price)
+    def type(self) -> str:
+        return "Drink"
+    def foodPackage(self) -> FoodPackage:
+        return Bottle()
 
 class HappyMeal(Product):
     #Write your code here
-    pass
+    def __init__(self,id:str,name:str,price:float):
+        super().__init__(id,name,price)
+    def type(self) -> str:
+        return "Happy Meal"
+    def foodPackage(self) -> FoodPackage:
+        return Box()
