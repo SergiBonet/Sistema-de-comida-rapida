@@ -23,7 +23,7 @@ class CashierConverter(Converter):
                 row['dni'],
                 row['name'],
                 row['age'],
-                row['timeTable'],
+                row['timetable'],
                 row['salary']
             )
             cashiers.append(cashier)
@@ -40,7 +40,7 @@ class CustomerConverter(Converter):
                 row['name'],
                 row['age'],
                 row['email'],
-                row['postalCode']
+                row['postalcode']
             )
             customers.append(customer)
         return customers
