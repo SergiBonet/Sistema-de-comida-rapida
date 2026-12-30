@@ -102,10 +102,104 @@ f.	Agregar productos: Utilizar la instancia la clase 'Order', del paso c y llama
 
 """
 #Write your code here
-from users import *
+from users.user import *
+from products.product import *
+from orders.order import *
+from util.file_manager import CSVFileManager 
+from util.converter import *
 
-    
 class PrepareOrder:
  #Write your code here
- pass
+    def __init__(self):
+        self.cashiers_converted = []
+        self.customers_converted = []
+        self.products_converted = []
+    
 
+    def prepare_cashiers(self):
+        cashiers = CSVFileManager('data/cashiers.csv').read()
+
+        cashier_converter = CashierConverter()
+        self.cashiers_converted = cashier_converter.convert(cashiers)
+        cashier_converter.print(self.cashiers_converted)
+
+    def prepare_customers(self):
+        customers = CSVFileManager('data/customers.csv').read()
+
+        customer_converter = CustomerConverter()
+        self.customers_converted = customer_converter.convert(customers)
+        customer_converter.print(self.customers_converted)
+        
+    def prepare_products(self):
+        drinks = CSVFileManager('data/drinks.csv').read()
+        hamburgers = CSVFileManager('data/hamburgers.csv').read()
+        happyMeal = CSVFileManager('data/happyMeal.csv').read()
+        sodas = CSVFileManager('data/sodas.csv').read()
+
+        products = [(drinks,Drink),(hamburgers,Hamburger),(happyMeal,HappyMeal),(sodas,Soda)]
+        product_converter = ProductConverter()
+        for dataframe,product_class in products:
+            converted = product_converter.convert(dataframe,product_class)
+            self.products_converted.extend(converted)
+        product_converter.print(self.products_converted)
+
+    def select_product(self,order):
+        print('Seleccione el numero del producto que desees para añadirlo a la orden:')
+        for index, product in enumerate(self.products_converted, start=1):
+            print(f'{index}. {product.name} - {product.price:.2f} €')
+        continuar = 'y'
+        while continuar == 'y':
+            product_selected = int(input())
+            if 1 <= product_selected <= len(self.products_converted):
+                product = self.products_converted[product_selected - 1]
+                order.add(product)
+            else:
+                print('Número de producto no válido')
+            continuar = input('¿Deseas añadir otro producto?')
+
+    def prepare_order(self):
+        dni_cashier = int(input('Introducir el dni del cajero: '))
+
+        cashier_selected = None
+        
+        for cashier in self.cashiers_converted:
+            
+            if dni_cashier == cashier.dni:
+                cashier_selected = cashier
+                break
+
+        if cashier_selected is None:
+            print ('No hay ningun cajero asignado a ese dni')
+            return ''
+
+        dni_customer = int(input('Introducir el dni del cliente: '))
+
+        customer_selected = None
+
+        for customer in self.customers_converted:
+            if dni_customer == customer.dni:
+                customer_selected = customer
+                break
+
+        if customer_selected is None:
+            print ('No hay ningun cliente asignado a ese dni')
+            return ''
+
+        new_order = Order(cashier_selected, customer_selected)
+        
+        print('----------------------------------------------------')
+        print("Pedido iniciado correctamente.")
+       
+        self.select_product(new_order)
+        
+        new_order.show()
+        print("Fin del pedido")
+        
+prepare = PrepareOrder()
+prepare.prepare_cashiers()
+prepare.prepare_customers()
+prepare.prepare_products()
+print('----------------------------------------------------')
+print('----------------------------------------------------')
+print('----------------------------------------------------')
+prepare.prepare_order()
